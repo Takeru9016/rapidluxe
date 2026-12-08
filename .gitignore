@@ -74,3 +74,4 @@ out/
 .superpowers/
 graphify-out/cache/
 /graphify-out
+.omc/
