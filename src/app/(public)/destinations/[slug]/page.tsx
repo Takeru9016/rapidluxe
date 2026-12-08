@@ -1,7 +1,8 @@
-import { cache } from "react";
 import type { Metadata } from "next";
+import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { formatDestinationLabel } from "@/lib/utils";
 import { DestinationDetailClient } from "./DestinationDetailClient";
 
 // ─── Cached DB fetch ──────────────────────────────────────────────────────────
@@ -30,7 +31,7 @@ export async function generateMetadata({
 
   if (!dest) return { title: "Destination Not Found" };
 
-  const title = `${dest.name}, ${dest.country}`;
+  const title = formatDestinationLabel(dest);
   const description =
     dest.description ??
     `Explore ${dest.name} — curated luxury travel packages and insider guides for the discerning Indian traveller.`;

@@ -11,6 +11,7 @@ import {
   Sparkles,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -19,6 +20,7 @@ import { ActivityCard } from "@/components/cards/ActivityCard";
 import { HotelCard } from "@/components/cards/HotelCard";
 import { PackageCard } from "@/components/cards/PackageCard";
 import { ReviewCard } from "@/components/cards/ReviewCard";
+import { AmazingThailandLogo } from "@/components/shared/AmazingThailandLogo";
 import { AttributeQualityBadges } from "@/components/shared/AttributeQualityBadges";
 import { Badge } from "@/components/shared/Badge";
 import { DetailPhotoGrid } from "@/components/shared/DetailPhotoGrid";
@@ -39,7 +41,8 @@ import { useDeals } from "@/hooks/api/useDeals";
 import { usePackage, usePackages } from "@/hooks/api/usePackages";
 import { useCheckEligibility, useReviews } from "@/hooks/api/useReviews";
 import { useWishlist } from "@/hooks/api/useWishlist";
-import { formatPrice } from "@/lib/utils";
+import { isThailandDestination } from "@/lib/thailand";
+import { formatDestinationLabel, formatPrice } from "@/lib/utils";
 
 // ─── RatingBarBreakdown ───────────────────────────────────────────────────────
 
@@ -168,9 +171,20 @@ export function PackageDetailClient({ slug }: { slug: string }) {
   const deals = dealsData?.data ?? [];
   const activeDeal = useMemo(() => {
     if (!pkg) return null;
+    const packageDeals = deals.filter((d) => d.packageId === pkg.id);
     const dealId = searchParams.get("deal");
-    if (!dealId) return null;
-    return deals.find((d) => d.id === dealId && d.packageId === pkg.id) ?? null;
+    const linkedDeal = dealId
+      ? packageDeals.find((d) => d.id === dealId)
+      : undefined;
+    if (linkedDeal) return linkedDeal;
+    // An advertised deal must apply however the visitor reached the journey,
+    // not only via a ?deal= link, so fall back to the best active one.
+    return (
+      packageDeals.reduce<(typeof packageDeals)[number] | null>(
+        (best, d) => (!best || d.discountPct > best.discountPct ? d : best),
+        null,
+      ) ?? null
+    );
   }, [searchParams, pkg, deals]);
 
   // Related Journeys: same destination first, then shared tags, excluding self.
@@ -259,7 +273,12 @@ export function PackageDetailClient({ slug }: { slug: string }) {
         <div className="bg-linear-to-r from-(--color-coral)/15 via-(--color-coral)/5 to-(--color-gold)/10 border-b border-(--color-coral)/30 py-3 text-center">
           <p className="font-sans text-sm text-(--color-white-muted)">
             <span className="text-(--color-coral) font-semibold">
-              ⚡ {activeDeal.discountPct}% off
+              <Zap
+                size={14}
+                aria-hidden="true"
+                className="mr-1 inline-block align-[-2px]"
+              />
+              {activeDeal.discountPct}% off
             </span>{" "}
             applied — deal expires in{" "}
             <span className="font-mono text-(--color-coral)">
@@ -317,10 +336,13 @@ export function PackageDetailClient({ slug }: { slug: string }) {
             {/* 2. Title + destination + core facts */}
             <div className="-mt-8">
               {destination && (
-                <div className="mb-3">
+                <div className="mb-3 flex flex-wrap items-center gap-3">
                   <Badge variant="teal" size="sm">
-                    {destination.name}, {destination.country}
+                    {formatDestinationLabel(destination)}
                   </Badge>
+                  {isThailandDestination(destination) && (
+                    <AmazingThailandLogo size="md" />
+                  )}
                 </div>
               )}
 

@@ -27,6 +27,7 @@ import {
   PackageCard,
   UsefulLinks,
 } from "@/components";
+import { AmazingThailandLogo } from "@/components/shared/AmazingThailandLogo";
 import { MapboxMap } from "@/components/shared/MapboxMap";
 import { PortableTextBody } from "@/components/shared/PortableTextBody";
 import {
@@ -40,6 +41,8 @@ import {
   useDestinationWeather,
 } from "@/hooks/api/useDestinations";
 import { usePackages } from "@/hooks/api/usePackages";
+import { isThailandDestination } from "@/lib/thailand";
+import { formatDestinationLabel } from "@/lib/utils";
 import { describeWeather } from "@/lib/whenToVisit";
 import type {
   AvailabilityStatus,
@@ -235,10 +238,13 @@ export function DestinationDetailClient({ slug }: { slug: string }) {
               </li>
             </ol>
           </nav>
-          <h1 className="font-display text-3xl md:text-5xl text-(--color-white)">
-            {dest.name}
-          </h1>
-          {dest.country && (
+          <div className="flex flex-wrap items-center gap-4">
+            <h1 className="font-display text-3xl md:text-5xl text-(--color-white)">
+              {dest.name}
+            </h1>
+            {isThailandDestination(dest) && <AmazingThailandLogo size="md" />}
+          </div>
+          {formatDestinationLabel(dest) !== dest.name && (
             <p className="mt-1 text-sm font-sans text-(--color-text-secondary)">
               {dest.country}
             </p>

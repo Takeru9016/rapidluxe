@@ -5,11 +5,13 @@ import { Globe, Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AmazingThailandLogo } from "@/components/shared/AmazingThailandLogo";
 import { Badge } from "@/components/shared/Badge";
 import { PriceDisplay } from "@/components/shared/PriceDisplay";
 import type { ApiPackage } from "@/hooks/api/usePackages";
 import { useWishlist } from "@/hooks/api/useWishlist";
-import { cn } from "@/lib/utils";
+import { isThailandDestination } from "@/lib/thailand";
+import { cn, formatDestinationLabel } from "@/lib/utils";
 
 interface PackageCardProps {
   package: ApiPackage;
@@ -83,11 +85,17 @@ export function PackageCard({
           <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
             {pkg.destination && (
               <Badge variant="teal" size="sm">
-                {pkg.destination.name}
-                {pkg.destination.country ? `, ${pkg.destination.country}` : ""}
+                {formatDestinationLabel(pkg.destination)}
               </Badge>
             )}
           </div>
+
+          {isThailandDestination(pkg.destination) && (
+            <AmazingThailandLogo
+              size="sm"
+              className="absolute bottom-3 left-3"
+            />
+          )}
 
           {/* Hover overlay — default variant only */}
           {variant === "default" && (

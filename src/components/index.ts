@@ -19,6 +19,7 @@ export { Hero } from "./sections/Hero";
 export { HotDealsSection } from "./sections/HotDealsSection";
 export { HowItWorks } from "./sections/HowItWorks";
 export { Testimonials } from "./sections/Testimonials";
+export { ThailandOffers } from "./sections/ThailandOffers";
 export { TherapycationIntro } from "./sections/TherapycationIntro";
 export { Trust } from "./sections/Trust";
 export { TrustBar } from "./sections/TrustBar";

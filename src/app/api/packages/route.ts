@@ -132,7 +132,9 @@ export async function GET(req: NextRequest) {
       orderBy,
       skip: (page - 1) * limit,
       take: limit,
-      include: { destination: { select: { name: true, slug: true } } },
+      include: {
+        destination: { select: { name: true, slug: true, country: true } },
+      },
     }),
   ]);
 

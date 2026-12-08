@@ -6,6 +6,7 @@ import {
   FinalCTAStrip,
   Hero,
   HotDealsSection,
+  ThailandOffers,
   TherapycationIntro,
   Trust,
 } from "@/components";
@@ -30,6 +31,7 @@ export default function HomePage() {
       <DestinationsSection />
       <Trust />
       <BlogPreview />
+      <ThailandOffers />
       <HotDealsSection />
       <FinalCTAStrip />
     </main>

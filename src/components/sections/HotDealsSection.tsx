@@ -6,10 +6,13 @@ import { DealCard } from "@/components/cards/DealCard";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { Button } from "@/components/ui/button";
 import { useDeals } from "@/hooks/api/useDeals";
+import { isThailandDestination } from "@/lib/thailand";
 
 export function HotDealsSection() {
   const { data, isError } = useDeals();
-  const deals = (data?.data ?? []).slice(0, 3);
+  const deals = (data?.data ?? [])
+    .filter((deal) => !isThailandDestination(deal.package?.destination))
+    .slice(0, 3);
 
   if (isError) {
     return (

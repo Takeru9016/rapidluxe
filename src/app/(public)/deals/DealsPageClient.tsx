@@ -6,11 +6,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { DealCard } from "@/components/cards/DealCard";
+import { ThailandOffers } from "@/components/sections/ThailandOffers";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { DealCardSkeleton } from "@/components/shared/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDeals } from "@/hooks/api/useDeals";
+import { usePackages } from "@/hooks/api/usePackages";
+import {
+  isThailandDestination,
+  THAILAND_DESTINATION_SLUG,
+} from "@/lib/thailand";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600";
@@ -103,15 +109,24 @@ function NewsletterStrip() {
 
 export default function DealsPageClient() {
   const { data, isLoading } = useDeals();
-  const deals = data?.data ?? [];
+  const allDeals = data?.data ?? [];
+  const deals = allDeals.filter(
+    (deal) => !isThailandDestination(deal.package?.destination),
+  );
+  const thailandQuery = usePackages({
+    destination: THAILAND_DESTINATION_SLUG,
+    sort: "featured",
+    limit: 50,
+  });
+  const hasThailandShowcase = (thailandQuery.data?.data.length ?? 0) > 0;
 
   const earliestExpiresAt = useMemo(() => {
-    if (deals.length === 0) return null;
-    return deals.reduce(
+    if (allDeals.length === 0) return null;
+    return allDeals.reduce(
       (min, d) => (d.expiresAt < min ? d.expiresAt : min),
-      deals[0].expiresAt,
+      allDeals[0].expiresAt,
     );
-  }, [deals]);
+  }, [allDeals]);
 
   return (
     <main className="min-h-screen bg-(--color-navy)">
@@ -154,6 +169,8 @@ export default function DealsPageClient() {
         </div>
       </div>
 
+      <ThailandOffers className="border-b border-(--color-navy-border)" />
+
       {/* Active deals grid */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-20">
         {isLoading ? (
@@ -161,6 +178,16 @@ export default function DealsPageClient() {
             {Array.from({ length: 6 }).map((_, i) => (
               <DealCardSkeleton key={i} />
             ))}
+          </div>
+        ) : deals.length === 0 && hasThailandShowcase ? (
+          <div className="text-center">
+            <h2 className="font-['Cormorant_Garamond'] text-3xl text-(--color-white)">
+              More Offers on the Way
+            </h2>
+            <p className="font-sans text-(--color-white-muted) mt-4">
+              We add new curated offers on other journeys regularly. Subscribe
+              below to be the first to know.
+            </p>
           </div>
         ) : deals.length === 0 ? (
           <div className="text-center py-20">

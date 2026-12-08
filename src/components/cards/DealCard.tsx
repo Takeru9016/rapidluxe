@@ -3,9 +3,11 @@
 import { Clock, Sparkles, Sunrise, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { AmazingThailandLogo } from "@/components/shared/AmazingThailandLogo";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import type { ApiDeal } from "@/hooks/api/useDeals";
-import { formatPrice } from "@/lib/utils";
+import { isThailandDestination } from "@/lib/thailand";
+import { formatDestinationLabel, formatPrice } from "@/lib/utils";
 
 interface DealCardProps {
   deal: ApiDeal;
@@ -70,12 +72,19 @@ export function DealCard({ deal, className }: DealCardProps) {
               {discountPercent}% off
             </span>
           </div>
+
+          {isThailandDestination(pkg.destination) && (
+            <AmazingThailandLogo
+              size="sm"
+              className="absolute bottom-3 left-3"
+            />
+          )}
         </div>
 
         {/* Content */}
         <div className="p-5 space-y-3">
           <span className="inline-block bg-(--color-teal)/20 text-(--color-teal) border border-(--color-teal)/30 rounded-full text-xs px-3 py-1 w-fit font-sans">
-            {pkg.destination.name}, {pkg.destination.country}
+            {formatDestinationLabel(pkg.destination)}
           </span>
 
           <h3 className="font-['Cormorant_Garamond'] text-xl text-(--color-white)">
