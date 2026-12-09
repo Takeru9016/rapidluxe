@@ -75,3 +75,4 @@ out/
 graphify-out/cache/
 /graphify-out
 .omc/
+/.codex
