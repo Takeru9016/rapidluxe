@@ -8,10 +8,15 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AmazingThailandLogo } from "@/components/shared/AmazingThailandLogo";
 import { Badge } from "@/components/shared/Badge";
 import { PriceDisplay } from "@/components/shared/PriceDisplay";
+import { type ApiDeal, useDeals } from "@/hooks/api/useDeals";
 import type { ApiPackage } from "@/hooks/api/usePackages";
 import { useWishlist } from "@/hooks/api/useWishlist";
 import { isThailandDestination } from "@/lib/thailand";
-import { cn, formatDestinationLabel } from "@/lib/utils";
+import {
+  cn,
+  formatDestinationLabel,
+  packageHasExistingDiscount,
+} from "@/lib/utils";
 
 interface PackageCardProps {
   package: ApiPackage;
@@ -30,6 +35,26 @@ export function PackageCard({
   const searchParams = useSearchParams();
   const { has, toggle } = useWishlist();
   const isWishlisted = has(pkg.id);
+  const { data: deals } = useDeals();
+  const activeDeal = packageHasExistingDiscount(pkg)
+    ? undefined
+    : deals?.data.reduce<ApiDeal | undefined>((bestDeal, deal) => {
+        if (
+          deal.packageId !== pkg.id ||
+          !deal.isActive ||
+          Date.parse(deal.expiresAt) <= Date.now()
+        ) {
+          return bestDeal;
+        }
+
+        return !bestDeal || deal.discountPct > bestDeal.discountPct
+          ? deal
+          : bestDeal;
+      }, undefined);
+  const price = activeDeal
+    ? Math.round(pkg.pricePerPerson * (1 - activeDeal.discountPct / 100))
+    : pkg.pricePerPerson;
+  const journeyPath = `/packages/${pkg.slug}`;
 
   function handleWishlistToggle(e: React.MouseEvent) {
     e.preventDefault();
@@ -128,8 +153,10 @@ export function PackageCard({
 
           <div className="mt-3 flex items-end justify-between gap-2">
             <PriceDisplay
-              price={pkg.pricePerPerson}
-              originalPrice={pkg.originalPrice}
+              price={price}
+              originalPrice={
+                activeDeal ? pkg.pricePerPerson : pkg.originalPrice
+              }
               size="md"
             />
             {pkg.includesFlights && (
@@ -144,7 +171,11 @@ export function PackageCard({
       {/* Primary navigation — stretched over the whole card, sibling of the
           wishlist button (not an ancestor), so no interactive nesting. */}
       <Link
-        href={`/packages/${pkg.slug}`}
+        href={
+          activeDeal
+            ? { pathname: journeyPath, query: { deal: activeDeal.id } }
+            : journeyPath
+        }
         className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-gold) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-navy)"
       >
         <span className="sr-only">View {pkg.title}</span>
