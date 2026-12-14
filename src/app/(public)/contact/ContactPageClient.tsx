@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { MapboxMap } from "@/components/shared/MapboxMap";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -28,9 +27,13 @@ interface FormData {
   message: string;
 }
 
-const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "+919137456611";
+const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "+919372039694";
 const SUPPORT_EMAIL =
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "info@rapidluxe.com";
+const SUPPORT_WHATSAPP = (
+  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? SUPPORT_PHONE
+).replace(/\D/g, "");
+const OFFICE_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Rainbow Coworks, Lotus Link Square, D.N. Nagar, Andheri West, Mumbai")}`;
 
 const CONTACT_BLOCKS = [
   {
@@ -55,8 +58,8 @@ const CONTACT_BLOCKS = [
     icon: MapPin,
     heading: "Location",
     detail:
-      "Ground Floor, 20/21, Ekta Tripolis, Siddharth Nagar, Goregaon West, Mumbai - 400104, Maharashtra",
-    href: null,
+      "Office 1109, 11th Floor, Rainbow Co-Working, Lotus Link Square, Bldg D, N. Nagar, Link Rd, Andheri West, Mumbai, Maharashtra 400064",
+    href: OFFICE_MAP_URL,
   },
 ];
 
@@ -388,7 +391,7 @@ export default function ContactPageClient() {
                     WhatsApp
                   </p>
                   <a
-                    href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP}`}
+                    href={`https://wa.me/${SUPPORT_WHATSAPP}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
@@ -401,16 +404,6 @@ export default function ContactPageClient() {
                   </a>
                 </div>
               </div>
-            </div>
-
-            {/* Map */}
-            <div className="mt-10">
-              <MapboxMap
-                lat={18.9388}
-                lng={72.8354}
-                zoom={13}
-                className="h-48"
-              />
             </div>
           </div>
         </div>
